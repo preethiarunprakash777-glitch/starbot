@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="starbot-logo.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarBot - ESEC</title>
+<style>
+/* Welcome screen */
+#welcome-screen{
+    position:fixed;
+    inset:0;
+    background:
+    radial-gradient(circle at top,#140033,#050014 70%),
+    url("space-bg.jpg") center/cover;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    text-align:center;
+}
+.logo{
+    width:120px;
+    margin-bottom:20px;
+    filter: drop-shadow(0 0 20px cyan);
+}
+#welcome-screen h1{
+    font-size:48px;
+    color:#00ffff;
+    text-shadow:0 0 20px #00ffff;
+}
+.team{ color:#aaa; margin-top:-10px; }
+.tagline{ color:#bbb; margin-bottom:40px; }
+#enter-btn{
+    padding:15px 40px;
+    font-size:20px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(90deg,#00ffff,#0066ff);
+    color:white;
+    cursor:pointer;
+    box-shadow:0 0 25px #00ffff;
+    transition:.3s;
+}
+#enter-btn:hover{
+    transform:scale(1.1);
+    box-shadow:0 0 40px #00ffff;
+}
+
+/* Body */
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #050014, #0a0026, #120033);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI", sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Neon blobs */
+.blob {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.4;
+    animation: moveBlob 25s linear infinite alternate;
+}
+.blob:nth-child(1){background:#00ffff; top:5%; left:10%;}
+.blob:nth-child(2){background:#ff00ff; top:60%; left:70%;}
+.blob:nth-child(3){background:#00ff99; top:70%; left:15%;}
+.blob:nth-child(4){background:#7f00ff; top:20%; left:60%;}
+
+@keyframes moveBlob {
+  0% { transform: translate(0,0);}
+  50% { transform: translate(50px,-50px);}
+  100% { transform: translate(0,0);}
+}
+
+/* Chat container */
+.chat-container {
+    display:none;
+    width: 380px;
+    height: 550px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 30px rgba(0, 153, 255, 0.3);
+    flex-direction: column;
+    z-index: 1;
+    padding: 15px;
+    position: relative;
+}
+.chat-header {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px 0;
+    color: #00ffff;
+    text-shadow: 0 0 5px #00ffff, 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    margin-bottom: 10px;
+}
+.chat-box { flex: 1; overflow-y: auto; margin-bottom: 10px; }
+.chat-box::-webkit-scrollbar { width: 6px; }
+.chat-box::-webkit-scrollbar-thumb { background: rgba(0,153,255,0.4); border-radius: 3px; }
+
+#user-input {
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    flex: 1;
+    margin-right: 10px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+}
+#send-btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 12px;
+    background: #00ffff;
+    color: #000;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+#send-btn:hover { background: #ff00ff; color: #fff; }
+
+.chat-message {
+    max-width: 70%;
+    margin: 8px 0;
+    padding: 10px 15px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+    color: #fff;
+    animation: fadeIn 0.3s ease;
+    position: relative;
+}
+.user { background: rgba(0,255,255,0.2); align-self: flex-end; border-top-right-radius:0; }
+.bot { background: rgba(255,0,255,0.2); align-self: flex-start; border-top-left-radius:0; }
+
+@keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1; transform:translateY(0);} }
+</style>
+</head>
+<body>
+
+<!-- Neon blobs -->
+<div class="blob"></div>
+<div class="blob"></div>
+<div class="blob"></div>
+<div class="blob"></div>
+
+<!-- Welcome screen -->
+<div id="welcome-screen">
+    <div class="logo-box">
+        <img src="starbot-logo.png" class="logo">
+    </div>
+    <h1>StarBot</h1>
+    <p class="team">by Star Chasers</p>
+    <p class="tagline">Chasing the Future with AI</p>
+    <button id="enter-btn">Enter StarBot</button>
+</div>
+
+<!-- Chat container -->
+<div class="chat-container">
+    <div class="chat-header">
+        <img src="starbot-logo.png" style="height:30px;vertical-align:middle;margin-right:8px;">
+        <span style="color:#00ffff;">StarBot</span>
+    </div>
+    <div class="chat-box" id="chat-box"></div>
+    <div style="display:flex;">
+        <input type="text" id="user-input" placeholder="Type a message..." />
+        <button id="send-btn">Send</button>
+    </div>
+</div>
+
+<script>
+let tanglishMode = false;
+
+const chatBox = document.getElementById("chat-box");
+const userInput = document.getElementById("user-input");
+const sendBtn = document.getElementById("send-btn");
+
+// Function to start chat
+function startChat(){
+    document.getElementById("welcome-screen").style.display = "none";
+    document.querySelector(".chat-container").style.display = "flex";
+}
+
+// Connect Enter button
+const enterBtn = document.getElementById("enter-btn");
+enterBtn.addEventListener("click", startChat);
+
+function checkLanguage(msg) {
+    msg = msg.toLowerCase();
+
+    if (msg.includes("tanglish")) {
+        tanglishMode = true;
+        return "Tanglish mode ON 😎 Ippo naan Tamil + English mix-la pesuven.";
+    }
+
+    if (msg.includes("english")) {
+        tanglishMode = false;
+        return "English mode ON 👍 Ippo naan normal English-la reply pannuven.";
+    }
+
+    return null;
+}
+// 🔹 normalize text (remove spaces & symbols)
+function normalizeText(text){
+    return text.toLowerCase().replace(/[^a-z]/g,"");
+}
+
+// 🔹 smart keyword finder
+function smartFind(input, obj){
+    let inputNorm = normalizeText(input);
+    let keys = Object.keys(obj);
+
+    for(let key of keys){
+        let keyNorm = normalizeText(key);
+
+        // allow partial + spelling mismatch
+        if(keyNorm.includes(inputNorm) || inputNorm.includes(keyNorm)){
+            return key;
+        }
+    }
+    return null;
+}
+
+// Auto spell correction
+function fixSpelling(text) {
+    const corrections = {
+        "hostal": "hostel",
+        "hostle": "hostel",
+        "hosstel": "hostel",
+        "hosel": "hostel",
+
+        "libary": "library",
+        "libray": "library",
+        "libery": "library",
+
+        "addmission": "admission",
+        "admision": "admission",
+
+        "collage": "college",
+        "colage": "college",
+
+        "departmant": "departments",
+        "deparment": "departments",
+
+        "fees": "fees",
+        "fee": "fees"
+    };
+
+    return corrections[text] || text;
+}
+
+function getReply(msg) {
+     msg = normalizeText(msg);  
+    let langCheck = checkLanguage(msg);
+    if (langCheck !== null) return langCheck;
+
+    if (tanglishMode) {
+        let key = smartFind(msg, tanglishResponses);
+        return tanglishResponses[key] || tanglishResponses["default"];
+    } else {
+        let key = smartFind(msg, responses);
+        return responses[key] || responses["default"];
+    }
+}
+
+// Simple responses
+const responses = {
+    "hi": "Hello! Welcome to StarBot 👋.Type 'tanglish' to chat in Tamil+English or type 'english' for normal English.",
+    "hello": "Hey there! 😎 How can I help you?",
+    "bye": "Goodbye! Have a nice day! 👋",
+    "help": "You can ask me about: Courses, Fees, Departments, Admission, Library, Hostel, Transport, Placement, Contact, Location, About ESEC",
+
+    "college name": "The college is Erode Sengunthar Engineering College (ESEC).",
+
+    "about": "Erode Sengunthar Engineering College (ESEC) is an AICTE approved and Anna University affiliated institution providing quality technical education.",
+
+    "courses": "ESEC offers UG and PG programs such as CSE, ECE, EEE, Mechanical, Civil, IT, AI & Data Science, Biomedical, Chemical Engineering and more.",
+
+    "departments": "Departments include CSE, ECE, EEE, Mechanical, Civil, IT, AI & DS, Biomedical, Chemical Engineering and others.",
+
+    "fees": "Tuition fees: UG around ₹55,000 per year (Government quota) and ₹87,500 per year (Management quota).",
+
+    "admission": "Admissions are done through Anna University counselling for Government quota and through Management quota at the college office.",
+
+"library":"ESEC has a big central library with textbooks, reference books, journals and digital resources. To enter the library, students must scan their permanent ID card.",
+
+    "hostel": "ESEC provides separate hostel facilities for boys and girls with food and basic amenities.",
+
+    "transport": "College buses are available from different locations in and around Erode district.",
+
+    "placement": "ESEC has a placement cell that provides training and placement opportunities for students.",
+
+    "contact": "Erode Sengunthar Engineering College, Thudupathi, Perundurai, Erode – 638057. Phone: 04294-232701.",
+
+    "location": "ESEC is located at Thudupathi, Perundurai, Erode District, Tamil Nadu, India.",
+
+    "website": "Visit our official website: erode-sengunthar.ac.in",
+"mm":"Okay 😊 Tell me what you want to know.",
+"ok":"Sure 👍 What else?",
+"thanks":"You're welcome 😄 Happy to help!",
+"thank you":"You're welcome 😊",
+"yes":"Okay 👍",
+"no":"Alright 😊 Let me know if you need anything.",
+"cool":"😎",
+"great":"Glad to hear that!",
+"nice":"😊",    
+"class timing":"Classes usually start at 9:00 AM and end around 4:30 PM.",
+"attendance":"Minimum 75% attendance is required to write exams.",
+"timetable":"Time table is displayed in the department notice board and college website.",
+"library timing":"Library is open from 9 AM to 5 PM on working days.",
+"office":"College office is near the main block.",
+"principal room":"Principal office is inside the main administrative block.",
+"canteen":"Canteen is inside the campus near the main building.",
+"restroom":"Restrooms are available in every block.",
+"hostel fee":"Hostel fee varies based on room type. You can check in hostel office.",
+"hostel food":"Hostel provides breakfast, lunch and dinner.",
+"bus pass":"Bus pass is available in transport office.",
+"bus timing":"College buses run before class and after college hours.",
+"syllabus":"Syllabus is provided by the department.",
+"books":"Text books are available in library and college store.",
+"id card":"Every student must wear their ID card inside the campus. It is given by the college after admission.",
+"lost id card":"If you lose your ID card, inform the college office and apply for a new one.",
+"id card office":"You can get ID card related help from the college office.",
+"id card compulsory":"Yes, ID card is compulsory to enter the college and attend classes.",
+"exam rules":"Students must carry their ID card and hall ticket during exams.",
+"internal marks":"Internal marks are based on tests, assignments and attendance.",
+"lab":"Lab classes are conducted as per the timetable in your department.",
+"seminar":"Students may have seminars and presentations as part of their studies.",
+"projects":"Final year students have to do projects guided by faculty.",
+"certificate":"Transfer Certificate and Bonafide Certificate can be obtained from college office.",
+"mobile":"You can bring mobile to college, but using it during class hours is not allowed.",
+"uniform":"There is no uniform for regular classes. Lab coat is compulsory only for lab sessions.",
+"first id":"On the first day, students will get a temporary ID. Permanent ID card will be given after one month.",
+"documents":"At the start of college, students must submit Community Certificate, Income Certificate, 10th Marksheet, 12th Marksheet and Bank Account details.",
+"documents copy":"Keep both hard copy and soft copy of all certificates ready.",
+"ragging":"There is strictly no ragging in the college. The campus is completely ragging free.",
+"haha":"😄",
+"lol":"😂",
+"wow":"😲",
+"really":"Yes 😊",
+"sure":"Yes 👍",
+"okay":"Okay 😊",
+"hi bot":"Hello 😎 I'm StarBot. How can I help you?",
+"who are you":"I'm StarBot 🤖, your college assistant for ESEC.",
+"what can you do":"I can help you with courses, fees, admission, hostel, library, transport, placement and more.",
+"good":"😊",
+"fine":"😊",
+"hostal":"ESEC provides separate hostel facilities for boys and girls with food and basic amenities.",
+"holidays":"The college gives holidays for major festivals like Pongal, Deepavali and other important occasions.",
+"pongal":"Pongal festival is celebrated grandly in the college with cultural programs and events.",
+"festival":"College conducts cultural programs and celebrations during festivals.",
+"leave":"The college gives holidays for major festivals like Pongal, Deepavali and other important occasions.",
+"portal":"The college provides a separate online portal for placement and training activities.",
+
+    "default": "Sorry, I didn't understand. Try asking about Courses, Fees, Admission, Library, Hostel, Placement, Contact, or About ESEC."
+};
+
+
+
+
+const tanglishResponses = {
+   "hi": "Hi! StarBot-ku welcome 👋 Enna help venum?",
+    "hello": "Hello 😎 Sollunga, enna venum?",
+    "bye": "Bye! Nalla naala irukattum 👋",
+    "help": "Neenga ithelam en kitta kekkalaam: Courses, Fees, Departments, Admission, Library, Hostel, Transport, Placement, Contact, Location, About ESEC",
+
+    "college name": "Idhu Erode Sengunthar Engineering College (ESEC) nu solluvaanga.",
+
+    "about": "ESEC oru AICTE approved, Anna University affiliated engineering college. Inga quality technical education kuduppaanga.",
+
+    "courses": "ESEC-la CSE, ECE, EEE, Mechanical, Civil, IT, AI & Data Science, Biomedical,RAE,Chemical Engineering madhiri UG & PG courses innu neraya irukku.",
+
+    "departments": "Inga CSE, ECE, EEE, Mechanical, Civil, IT, AI & DS, Biomedical,Chemical Engineering departments irukku.",
+
+    "fees": "UG students-ku Government quota fees approx ₹55,000 per year, Management quota approx ₹87,500 per year.",
+
+    "admission": "Admission Anna University counselling moolama Government quota-ku, Management quota college office-la direct-aa nadakkum.",
+
+  
+    "hostel": "ESEC-la boys-kum girls-kum separate hostel facilities irukku. Food & basic amenities kuda kuduppaanga.",
+
+    "transport": "College buses Erode district-oda pala areas-la irunthu daily-aa varum.",
+
+    "placement": "ESEC-la placement cell irukku. Adhu students-ku training & job opportunities arrange pannum.",
+
+    "contact": "Erode Sengunthar Engineering College, Thudupathi, Perundurai, Erode – 638057. Phone: 04294-232701.",
+
+    "location": "ESEC Thudupathi, Perundurai, Erode District, Tamil Nadu-la irukku.",
+
+    "website": "Official website: erode-sengunthar.ac.in",
+    
+     "ohh":"mm ipo puriyutha ungaluku😊",
+
+     "puriyuthu":"Courses, Fees, Admission, Library, Hostel, Placement, Contact illa About ESEC nu try panni paarunga.",
+   "id card":"Ella students-um college ulla irukkum pothu ID card kattikkanum. Admission mudincha apram college ID card kuduppaanga.",
+"lost id card":"Unga ID card tholainjina college office-ku poi solli new card apply pannalaam.",
+"id card office":"ID card related vishayam college office-la handle pannuvaanga.",
+"id card compulsory":"Aama, ID card illama college ulla pogavum class attend pannavum mudiyathu.",
+"haha":"😄",
+"lol":"😂",
+"wow":"😲",
+"really":"Aama 😊",
+"sure":"Sari 👍",
+"okay":"Okay 😊",
+"hi bot":"Hello 😎 naan StarBot, unga college assistant.",
+"who are you":"Naan StarBot 🤖, ESEC college-ku help panna create panniruken.",
+"what can you do":"Naan courses, fees, admission, hostel, library, transport, placement ellam pathi solluven.",
+"good":"😊",
+"fine":"😊",
+"hostal":"ESEC-la boys-kum girls-kum separate hostel facilities irukku. Food & basic amenities kuda kuduppaanga.",
+     "mm":"vera ethum venuma ungaluku,sollunga unga starBot na iruken😊",
+     "ok":"vera ethum ESEC pathi kekanuma😊",
+      "pothum":"😊",
+"thanks":"Parava illa 😄 help panna sandhosham!",
+"thank you":"Santosham 😊",
+"yes":"Sari 👍",
+ "vendam":"ok apram pakalaam",
+ "no":"ok bye apram pakalaam😊",
+"cool":"😎",
+"great":"Super!",
+"nice":"😊",
+"class timing":"Class morning 9 mani-la start aagum, evening approx 4.30 varaikum nadakkum.",
+"attendance":"Exam ezhutha minimum 75% attendance venum.",
+"timetable":"Time table department notice board-la illa college website-la paakalaam.",
+"library timing":"Library morning 9 mani-la irundhu evening 5 mani varaikum open.",
+"office":"College office main block pakkathula irukku.",
+"principal room":"Principal room administrative block ulla irukku.",
+"canteen":"Canteen campus ulla main building pakkathula irukku.",
+"restroom":"Ella block-la restroom irukku.",
+"hostel fee":"Room type-ku thagundha madhiri hostel fee irukkum.",
+"hostel food":"Hostel-la morning, afternoon, night food kuduppaanga.",
+"bus pass":"Transport office-la bus pass edukka mudiyum.",
+"bus timing":"Morning class-ku munnadi, evening college mudincha apram bus irukkum.",
+"syllabus":"Syllabus department-la kuduppaanga.",
+"books":"Library-la textbooks irukku, college store-layum kidaikkum.",
+"exam rules":"Exam time-la ID card & hall ticket compulsory.",
+"internal marks":"Internal marks test, assignment, attendance-la base pannidum.",
+"lab":"Lab class department timetable padi nadakkum.",
+"seminar":"Students-ku seminar, presentation ellam irukkum.",
+"projects":"Final year students faculty guidance-la project panna vendum.",
+"certificate":"TC, Bonafide certificate ellam college office-la kidaikkum.",
+ "mobile":"Neenga mobile college-ku kondu varalaam, aana class nadakkum pothu use panna koodathu.",
+"uniform":"Regular class-ku uniform illa. Lab class-ku mattum lab coat compulsory.",
+"first id":"First day permanent ID kidaikkathu. Approx one month varaikum temporary ID thaan kuduppaanga.",
+"documents":"College start aagum pothu Community Certificate, Income Certificate, 10th, 12th mark sheet, Bank account details ellam submit panna venum.",
+"documents copy":"Certificates ellathukum hard copy & soft copy rendu-me ready-aa vachikkanum.",
+"ragging":"College-la suththama ragging illa. Campus full ragging free.",
+ "library":"ESEC-la oru big central library irukku. Anga textbooks, reference books, journals, digital resources ellam irukku. Library-kulla poganum-na permanent ID card scan pannitu thaan ulla poganum.",
+"holidays":"College-la Pongal, Deepavali madhiri major festivals-ku holidays kuduppaanga.",
+"pongal":"College-la Pongal festival romba grand-aa celebrate pannuvaanga. Cultural programs ellam irukkum.",
+"festival":"College-la festivals time-la cultural programs & celebrations nadakkum.",
+"leave":"College-la Pongal, Deepavali madhiri major festivals-ku holidays kuduppaanga.",
+"portal":"College-la placement & training-ku oru separate online portal irukku.",
+
+
+
+ "default": "Puriyala 😅 Courses, Fees, Admission, Library, Hostel, Placement, Contact illa About ESEC nu try pannunga."
+    };
+
+function sendMessage(){
+    const msg = userInput.value.trim().toLowerCase();
+    if(!msg) return;
+
+    const userMsg = document.createElement("div");
+    userMsg.classList.add("chat-message","user");
+    userMsg.textContent = msg;
+    chatBox.appendChild(userMsg);
+
+    setTimeout(()=>{
+        const botMsg = document.createElement("div");
+        botMsg.classList.add("chat-message","bot");
+        botMsg.textContent = getReply(msg);
+        chatBox.appendChild(botMsg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    },1000);
+
+    userInput.value="";
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+sendBtn.addEventListener("click",sendMessage);
+userInput.addEventListener("keypress",e=>{
+    if(e.key==="Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
